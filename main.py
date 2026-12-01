@@ -1,24 +1,36 @@
+def calculate_bill(units):
+    # Illustrative slab rates only. Replace with your local DISCOM tariff.
+    slabs = [(100, 1.50), (100, 2.50), (200, 4.00), (float("inf"), 6.00)]
+    remaining = units
+    bill = 0.0
+    for slab_units, rate in slabs:
+        used = min(remaining, slab_units)
+        bill += used * rate
+        remaining -= used
+        if remaining <= 0:
+            break
+    return bill
+
 def main():
-    print("=== Solar Power Generation Monitor ===")
+    print("=== Electricity Bill Calculator ===")
     try:
-        voltage = float(input("Enter panel voltage (V): "))
-        current = float(input("Enter panel current (A): "))
-        sunlight_hours = float(input("Enter effective sunlight hours: "))
-        if voltage < 0 or current < 0 or sunlight_hours < 0:
+        units = float(input("Enter electricity units consumed (kWh): "))
+        if units < 0:
             raise ValueError
     except ValueError:
-        print("Please enter valid non-negative numbers.")
+        print("Please enter a valid non-negative number.")
         return
 
-    power = voltage * current
-    energy = power * sunlight_hours / 1000  # kWh
-    print("\n--- Solar Panel Report ---")
-    print(f"Panel voltage       : {voltage:.2f} V")
-    print(f"Panel current       : {current:.2f} A")
-    print(f"Instantaneous power : {power:.2f} W")
-    print(f"Daily energy        : {energy:.3f} kWh")
-    print("\nNote: This is an estimate using the values entered.")
-    print("Real output varies with panel rating, temperature, shading and system losses.")
+    energy_charge = calculate_bill(units)
+    fixed_charge = 50.0
+    total = energy_charge + fixed_charge
+    print("\n--- Bill Estimate ---")
+    print(f"Units consumed : {units:.2f} kWh")
+    print(f"Energy charge  : Rs {energy_charge:.2f}")
+    print(f"Fixed charge   : Rs {fixed_charge:.2f}")
+    print(f"Estimated total: Rs {total:.2f}")
+    print("\nDISCLAIMER: Sample slab rates and fixed charge are for learning only.")
+    print("Actual tariffs, taxes and charges depend on your electricity provider.")
 
 if __name__ == "__main__":
     main()

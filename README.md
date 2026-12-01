@@ -1,23 +1,27 @@
-# Solar Power Generation Monitoring System
+# Electricity Bill Calculator
 
-A simple EEE-oriented Python project that estimates solar panel power and daily energy from user-entered voltage, current and sunlight hours.
+A beginner Python project that estimates a household electricity bill using sample tariff slabs.
 
-## Formulae
-- Power (W) = Voltage (V) × Current (A)
-- Energy (kWh) = Power (W) × Sunlight hours ÷ 1000
+## Features
+- Accepts consumed units (kWh)
+- Calculates energy charges using progressive slabs
+- Adds a sample fixed charge
+- Displays a bill estimate
+
+## Sample tariff used
+- First 100 units: Rs 1.50/unit
+- Next 100 units: Rs 2.50/unit
+- Next 200 units: Rs 4.00/unit
+- Above 400 units: Rs 6.00/unit
+- Sample fixed charge: Rs 50
 
 ## Run
 ```bash
 python main.py
 ```
 
-## Example
-For 24 V, 5 A and 5 sunlight hours:
-- Power = 120 W
-- Estimated energy = 0.600 kWh
+## Important
+These are illustrative rates, not an official Andhra Pradesh tariff. Update the slab values using the applicable DISCOM tariff before using this for a real bill.
 
 ## Learning concepts
-Python input/output, numeric calculations, validation and electrical power/energy fundamentals.
-
-## Limitation
-This is an educational calculator, not a live sensor-based monitoring system.
+Functions, loops, conditionals, arithmetic and input validation.
