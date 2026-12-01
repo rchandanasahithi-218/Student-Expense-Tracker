@@ -1,36 +1,86 @@
-def calculate_bill(units):
-    # Illustrative slab rates only. Replace with your local DISCOM tariff.
-    slabs = [(100, 1.50), (100, 2.50), (200, 4.00), (float("inf"), 6.00)]
-    remaining = units
-    bill = 0.0
-    for slab_units, rate in slabs:
-        used = min(remaining, slab_units)
-        bill += used * rate
-        remaining -= used
-        if remaining <= 0:
-            break
-    return bill
+import sqlite3
+from pathlib import Path
+
+DB = Path("library.db")
+
+def connect():
+    return sqlite3.connect(DB)
+
+def setup():
+    with connect() as con:
+        con.execute("""
+            CREATE TABLE IF NOT EXISTS books (
+                book_id INTEGER PRIMARY KEY AUTOINCREMENT,
+                title TEXT NOT NULL,
+                author TEXT NOT NULL,
+                available INTEGER NOT NULL DEFAULT 1
+            )
+        """)
+
+def add_book():
+    title = input("Book title: ").strip()
+    author = input("Author: ").strip()
+    if not title or not author:
+        print("Title and author are required.")
+        return
+    with connect() as con:
+        con.execute("INSERT INTO books(title, author) VALUES (?, ?)", (title, author))
+    print("Book added.")
+
+def list_books():
+    with connect() as con:
+        rows = con.execute("SELECT book_id, title, author, available FROM books ORDER BY book_id").fetchall()
+    if not rows:
+        print("No books found.")
+    for book_id, title, author, available in rows:
+        status = "Available" if available else "Issued"
+        print(f"{book_id}. {title} — {author} [{status}]")
+
+def search_book():
+    term = input("Search title or author: ").strip()
+    with connect() as con:
+        rows = con.execute(
+            "SELECT book_id, title, author, available FROM books WHERE title LIKE ? OR author LIKE ?",
+            (f"%{term}%", f"%{term}%")
+        ).fetchall()
+    for book_id, title, author, available in rows:
+        print(f"{book_id}. {title} — {author} [{'Available' if available else 'Issued'}]")
+    if not rows:
+        print("No matching books.")
+
+def update_status(available):
+    try:
+        book_id = int(input("Book ID: "))
+    except ValueError:
+        print("Enter a numeric book ID.")
+        return
+    with connect() as con:
+        cur = con.execute("UPDATE books SET available=? WHERE book_id=?", (available, book_id))
+        if cur.rowcount:
+            print("Book status updated.")
+        else:
+            print("Book ID not found.")
 
 def main():
-    print("=== Electricity Bill Calculator ===")
-    try:
-        units = float(input("Enter electricity units consumed (kWh): "))
-        if units < 0:
-            raise ValueError
-    except ValueError:
-        print("Please enter a valid non-negative number.")
-        return
-
-    energy_charge = calculate_bill(units)
-    fixed_charge = 50.0
-    total = energy_charge + fixed_charge
-    print("\n--- Bill Estimate ---")
-    print(f"Units consumed : {units:.2f} kWh")
-    print(f"Energy charge  : Rs {energy_charge:.2f}")
-    print(f"Fixed charge   : Rs {fixed_charge:.2f}")
-    print(f"Estimated total: Rs {total:.2f}")
-    print("\nDISCLAIMER: Sample slab rates and fixed charge are for learning only.")
-    print("Actual tariffs, taxes and charges depend on your electricity provider.")
+    setup()
+    while True:
+        print("\n=== Library Management System ===")
+        print("1. Add book\n2. View books\n3. Search books\n4. Issue book\n5. Return book\n6. Exit")
+        choice = input("Choose: ").strip()
+        if choice == "1":
+            add_book()
+        elif choice == "2":
+            list_books()
+        elif choice == "3":
+            search_book()
+        elif choice == "4":
+            update_status(0)
+        elif choice == "5":
+            update_status(1)
+        elif choice == "6":
+            break
+        else:
+            print("Choose a valid option.")
 
 if __name__ == "__main__":
     main()
