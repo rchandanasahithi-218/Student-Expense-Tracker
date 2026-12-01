@@ -1,27 +1,25 @@
-# Library Management System
+# Smart Energy Consumption Analyzer
 
-A small command-line library application built with Python and SQLite.
+A Python project that estimates daily and monthly electricity use from appliance power ratings and operating hours.
 
 ## Features
-- Add books
-- View all books and availability
-- Search by title or author
-- Issue and return books
-- Stores records in a local SQLite database
+- Uses sample wattage values for common appliances
+- Accepts daily operating hours
+- Calculates daily and 30-day energy use in kWh
+- Estimates monthly electricity cost
+- Prints simple energy-saving tips
 
-## Requirements
-- Python 3.8 or newer
-- SQLite support (included with standard Python)
+## Formulae
+- Energy (kWh) = Power (W) × Time (hours) ÷ 1000
+- Monthly cost = Monthly energy × Rate per kWh
 
 ## Run
 ```bash
 python main.py
 ```
 
-The `library.db` database is created automatically.
+## Important
+Appliance wattages are example values. For a more accurate estimate, use the rating plate or measured power of each appliance.
 
 ## Learning concepts
-Functions, SQL queries, CRUD operations, parameterized queries and database connectivity.
-
-## Note
-SQLite is used so the project runs easily without installing a separate database server. It can later be upgraded to MySQL.
+Dictionaries, loops, functions, numeric calculations and validation.
