@@ -1,56 +1,24 @@
-import csv
-from datetime import date
-from pathlib import Path
-
-FILE = Path("expenses.csv")
-
-def load_expenses():
-    if not FILE.exists():
-        return []
-    with FILE.open(newline="", encoding="utf-8") as f:
-        return list(csv.DictReader(f))
-
-def save_expense(amount, category, note):
-    exists = FILE.exists()
-    with FILE.open("a", newline="", encoding="utf-8") as f:
-        writer = csv.writer(f)
-        if not exists:
-            writer.writerow(["date", "amount", "category", "note"])
-        writer.writerow([date.today().isoformat(), f"{amount:.2f}", category, note])
-
 def main():
-    while True:
-        print("\n=== Student Expense Tracker ===")
-        print("1. Add expense\n2. View expenses\n3. Monthly summary\n4. Exit")
-        choice = input("Choose: ").strip()
-        if choice == "1":
-            try:
-                amount = float(input("Amount (Rs): "))
-                if amount <= 0:
-                    raise ValueError
-            except ValueError:
-                print("Enter a valid positive amount.")
-                continue
-            category = input("Category (Food/Travel/Books/Other): ").strip() or "Other"
-            note = input("Short note: ").strip()
-            save_expense(amount, category, note)
-            print("Expense saved.")
-        elif choice == "2":
-            rows = load_expenses()
-            if not rows:
-                print("No expenses recorded yet.")
-            for row in rows:
-                print(f'{row["date"]} | Rs {row["amount"]} | {row["category"]} | {row["note"]}')
-        elif choice == "3":
-            month = date.today().strftime("%Y-%m")
-            rows = [r for r in load_expenses() if r["date"].startswith(month)]
-            total = sum(float(r["amount"]) for r in rows)
-            print(f"{month} total: Rs {total:.2f} ({len(rows)} entries)")
-        elif choice == "4":
-            print("Thank you!")
-            break
-        else:
-            print("Please choose 1 to 4.")
+    print("=== Solar Power Generation Monitor ===")
+    try:
+        voltage = float(input("Enter panel voltage (V): "))
+        current = float(input("Enter panel current (A): "))
+        sunlight_hours = float(input("Enter effective sunlight hours: "))
+        if voltage < 0 or current < 0 or sunlight_hours < 0:
+            raise ValueError
+    except ValueError:
+        print("Please enter valid non-negative numbers.")
+        return
+
+    power = voltage * current
+    energy = power * sunlight_hours / 1000  # kWh
+    print("\n--- Solar Panel Report ---")
+    print(f"Panel voltage       : {voltage:.2f} V")
+    print(f"Panel current       : {current:.2f} A")
+    print(f"Instantaneous power : {power:.2f} W")
+    print(f"Daily energy        : {energy:.3f} kWh")
+    print("\nNote: This is an estimate using the values entered.")
+    print("Real output varies with panel rating, temperature, shading and system losses.")
 
 if __name__ == "__main__":
     main()
